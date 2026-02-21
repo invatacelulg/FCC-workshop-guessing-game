@@ -2,7 +2,7 @@
 
 PSQL="psql --username=freecodecamp --dbname=number_guess -t --no-align -c"
 
-secret_number=echo $((RANDOM % 1000 + 1))
+secret_number=$((RANDOM % 1000 + 1))
 
 echo -e "\nEnter your username:"
 read username
@@ -40,11 +40,17 @@ do
   then
     echo "It's lower than that, guess again:"
   fi
-  (( current_number_of_guesses++ ))
-  read guess
-done
+ 
 
-if [[ $guess == $secret_number ]]
-  echo "You guessed it in $current_number_of_guesses tries. The secret number was $secret_number. Nice job!"
-  
+
+ (( current_number_of_guesses++ ))
+echo "You guessed it in $current_number_of_guesses tries. The secret number was $secret_number. Nice job!"
+
+update_games=$($PSQL "UPDATE users SET games_played = games_played + 1 WHERE username='$username'")
+
+check_best_game=$($PSQL "SELECT best_game FROM users WHERE username='$username'")
+
+if [[ -z $check_best_game || $current_number_of_guesses -lt $check_best_game ]]
+then
+  update_best_game=$($PSQL "UPDATE users SET best_game = $current_number_of_guesses WHERE username='$username'")
 fi
