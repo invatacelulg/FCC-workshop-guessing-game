@@ -49,6 +49,8 @@ echo "You guessed it in $current_number_of_guesses tries. The secret number was 
 
 update_games=$($PSQL "UPDATE users SET games_played = games_played + 1 WHERE username='$username'")
 echo $update_games
+
+
 update_latest_number_guesses=$($PSQL "UPDATE users SET number_guesses=$current_number_of_guesses WHERE username='$username'")
 check_best_game=$($PSQL "SELECT best_game FROM users WHERE username='$username'")
 
