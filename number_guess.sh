@@ -1,17 +1,17 @@
 #!/bin/bash
 
+echo "Enter your username:" 
+read username
+
 PSQL="psql --username=freecodecamp --dbname=number_guess -t --no-align -c"
 
 secret_number=$((RANDOM % 1000 + 1))
 
-echo -e "\nEnter your username:"
-read username
-
-query_username=$($PSQL "select user_id from users where username='$username'")
+query_username=$($PSQL "select username from users where username='$username'")
 
 if [[ -n "$query_username" ]]
 then
-  query_played=$($PSQL "select count(games_played) from users where username='$username'")
+  query_played=$($PSQL "select games_played from users where username='$username'")
   if [[ $query_played -gt 0 ]]
   then
     best_game=$($PSQL "select best_game from users where username='$username'")
@@ -40,14 +40,17 @@ do
   then
     echo "It's lower than that, guess again:"
   fi
- 
+  (( current_number_of_guesses++ ))
+  read guess
+done
 
-
- (( current_number_of_guesses++ ))
+# This is now outside the loop
+(( current_number_of_guesses++ ))
 echo "You guessed it in $current_number_of_guesses tries. The secret number was $secret_number. Nice job!"
 
 update_games=$($PSQL "UPDATE users SET games_played = games_played + 1 WHERE username='$username'")
-
+echo $update_games
+update_latest_number_guesses=$($PSQL "UPDATE users SET number_guesses=$current_number_of_guesses WHERE username='$username'")
 check_best_game=$($PSQL "SELECT best_game FROM users WHERE username='$username'")
 
 if [[ -z $check_best_game || $current_number_of_guesses -lt $check_best_game ]]
