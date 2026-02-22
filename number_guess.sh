@@ -44,7 +44,6 @@ do
   read guess
 done
 
-# This is now outside the loop
 (( current_number_of_guesses++ ))
 echo "You guessed it in $current_number_of_guesses tries. The secret number was $secret_number. Nice job!"
 
