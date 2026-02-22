@@ -12,16 +12,11 @@ query_username=$($PSQL "select username from users where username='$username'")
 if [[ -n "$query_username" ]]
 then
   query_played=$($PSQL "select games_played from users where username='$username'")
-  if [[ $query_played -gt 0 ]]
-  then
-    best_game=$($PSQL "select best_game from users where username='$username'")
-    echo -e "\nWelcome back, $username! You have played $query_played games, and your best game took $best_game guesses."
-  else
-    echo -e "\nWelcome, $username! It looks like this is your first time here."
-  fi
+  best_game=$($PSQL "select best_game from users where username='$username'")
+  echo "Welcome back, $username! You have played $query_played games, and your best game took $best_game guesses."
 else
   insert_user=$($PSQL "INSERT INTO users(username) VALUES('$username')")
-  echo -e "\nWelcome, $username! It looks like this is your first time here."
+  echo "Welcome, $username! It looks like this is your first time here."
 fi
 
 echo -e "\nGuess the secret number between 1 and 1000:"
@@ -48,8 +43,6 @@ done
 echo "You guessed it in $current_number_of_guesses tries. The secret number was $secret_number. Nice job!"
 
 update_games=$($PSQL "UPDATE users SET games_played = games_played + 1 WHERE username='$username'")
-echo $update_games
-
 
 update_latest_number_guesses=$($PSQL "UPDATE users SET number_guesses=$current_number_of_guesses WHERE username='$username'")
 check_best_game=$($PSQL "SELECT best_game FROM users WHERE username='$username'")
